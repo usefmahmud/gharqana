@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="غرقانة — خريطة جماعية لحالة الشوارع وقت المطر في مصر. بلّغ بضغطة، من غير حسابات.">
+  <meta name="theme-color" content="#0e3c57">
+  <title>غرقانة — خريطة الشوارع وقت المطر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="/" aria-label="غرقانة — الرئيسية">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M16 4c4.8 6.3 8.2 10.3 8.2 15a8.2 8.2 0 0 1-16.4 0C7.8 14.3 11.2 10.3 16 4Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M12.5 19.2c.4 1.7 1.7 2.8 3.4 2.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text"><strong>غرقانة</strong><small>Gharqana</small></span>
+      </a>
+      <nav class="nav" aria-label="التنقل الرئيسي">
+        <a href="#map">الخريطة</a>
+        <a href="#feed">آخر البلاغات</a>
+        <a href="#how">إزاي بيشتغل</a>
+        <a href="#about">الخصوصية</a>
+      </nav>
+      <a class="gh-link" href="https://github.com/usefmahmud/gharqana" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.4 3.6 1 .1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-6a4.7 4.7 0 0 1 1.3-3.2 4.4 4.4 0 0 1 .1-3.2s1-.3 3.3 1.3a11.5 11.5 0 0 1 6 0c2.3-1.6 3.3-1.3 3.3-1.3a4.4 4.4 0 0 1 .1 3.2 4.7 4.7 0 0 1 1.3 3.2c0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> خريطة جماعية · وقت المطر · بدون صور</div>
+          <h1>المطر نزل…<br><em>والشارع قال إيه؟</em></h1>
+          <p class="lede">بلّغ عن حالتك في ثانية: الشارع سالك، في مياه متجمعة، ولا غرقان؟ البلاغات بتتجمع على خريطة واحدة عشان الكل يعرف يعدّي منين — ومن غير حسابات.</p>
+          <div class="hero-actions">
+            <button class="btn primary" id="useGps" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
+              بلّغ عن موقعي
+            </button>
+            <button class="btn ghost" id="pickOnMap" type="button">اختار من الخريطة</button>
+          </div>
+          <p class="micro">مفيش تسجيل دخول، مفيش صور، مفيش IP بيتخزّن — إحداثيات + حالة + وقت.</p>
+        </div>
+
+        <div class="rain-card" aria-label="ملخص آخر ١٢ ساعة">
+          <div class="rain-head">
+            <div><span class="kicker">لوحة المطر</span><h2>آخر ١٢ ساعة</h2></div>
+            <span class="rain-badge"><i></i> مباشر</span>
+          </div>
+          <div class="rain-big">
+            <strong id="heroFlooded">—</strong>
+            <span>شارع غرقان</span>
+            <small id="heroSub">من إجمالي بلاغات الناس</small>
+          </div>
+          <div class="rain-bars">
+            <div class="rain-row"><span><i class="dot flooded"></i> غرقان</span><div class="rbar"><i id="barFlooded"></i></div><b id="numFlooded">—</b></div>
+            <div class="rain-row"><span><i class="dot water"></i> مياه متجمعة</span><div class="rbar"><i id="barWater"></i></div><b id="numWater">—</b></div>
+            <div class="rain-row"><span><i class="dot clear"></i> سالك</span><div class="rbar"><i id="barClear"></i></div><b id="numClear">—</b></div>
+          </div>
+          <p class="rain-note">دي بلاغات الناس دلوقتي — مش نشرة أرصاد. الحالة بتتغيّر بسرعة، فشوف وقت آخر بلاغ.</p>
+        </div>
+      </div>
+
+      <div class="wrap stats-strip" role="list" aria-label="إحصائيات">
+        <div class="stat" role="listitem"><span>بلاغات</span><strong id="statTotal">—</strong><small>آخر ١٢ ساعة</small></div>
+        <div class="stat" role="listitem"><span>غرقان</span><strong id="statFlooded">—</strong><small>شوارع متأكدة</small></div>
+        <div class="stat" role="listitem"><span>مياه متجمعة</span><strong id="statWater">—</strong><small>محتاجة حذر</small></div>
+        <div class="stat" role="listitem"><span>محافظات اتغطّت</span><strong id="statGovs">—</strong><small>من ٢٧</small></div>
+      </div>
+    </section>
+
+    <div class="wrap dash">
+      <section id="map" class="section">
+        <div class="section-head">
+          <div><span class="kicker">الخريطة</span><h2>فين تعدّي… وفين تستنى؟</h2></div>
+          <div class="controls">
+            <label for="hoursSelect" class="sr-only">الفترة</label>
+            <select id="hoursSelect" class="select">
+              <option value="3">آخر ٣ ساعات</option>
+              <option value="6">آخر ٦ ساعات</option>
+              <option value="12" selected>آخر ١٢ ساعة</option>
+              <option value="24">آخر ٢٤ ساعة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="map-grid">
+          <div class="card map-card">
+            <div class="map-wrap">
+              <div id="mapCanvas" aria-label="خريطة بلاغات الشوارع"></div>
+              <div class="map-empty" id="mapEmpty" hidden>
+                <strong>الخريطة لسه ناشفة.</strong>
+                <span>أول ما المطر ينزل، بلّغ عن شارعك وخلّي غيرك يعرف.</span>
+                <div class="empty-actions">
+                  <button class="btn small primary" type="button" data-gps>بلّغ عن موقعي</button>
+                  <button class="btn small ghost" type="button" data-pick>اختار من الخريطة</button>
+                </div>
+              </div>
+              <div class="map-hint" id="addHint" hidden>اضغط على الخريطة في مكان الشارع</div>
+              <div class="map-legend" aria-hidden="true">
+                <span><i class="dot flooded"></i> غرقان</span>
+                <span><i class="dot water"></i> مياه</span>
+                <span><i class="dot clear"></i> سالك</span>
+              </div>
+            </div>
+            <div class="map-foot">
+              <span>اللون = آخر حالة · الحجم = البلاغات المتكررة</span>
+              <span id="mapUpdated">—</span>
+            </div>
+          </div>
+
+          <aside class="side-stack">
+            <div class="card feed-card">
+              <div class="card-head"><h3>آخر البلاغات</h3><span class="live-tag"><i></i> مباشر</span></div>
+              <div id="recentFeed" class="feed-list"><p class="muted">مفيش بلاغات لسه.</p></div>
+            </div>
+            <div class="card tips-card">
+              <h3>قبل ما تنزل</h3>
+              <ul>
+                <li>البلاغات تقديرية وممكن تكون قديمة — شوف الوقت.</li>
+                <li>متعبرش شارع مغرقان لو مش متأكد من العمق.</li>
+                <li>لو الشارع سالك دلوقتي، ده بلاغ مفيد برضه.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="feed" class="section">
+        <div class="section-head">
+          <div><span class="kicker">المجتمع</span><h2>الخريطة بتتحسّن بضغطة منك.</h2></div>
+        </div>
+        <div class="grid three">
+          <article class="card how-card"><span class="num">٠١</span><h3>بلّغ بضغطة</h3><p>اختار «سالك / مياه متجمعة / غرقان» وابعته. البلاغ بياخد وقت وتاريخ ومكان تقريبي.</p></article>
+          <article class="card how-card"><span class="num">٠٢</span><h3>الخريطة بتتحدّث</h3><p>البلاغات القريبة من نفس المكان بتتجمع، وآخر حالة هي اللي بتظهر — عشان لو الشارع نشف تاني.</p></article>
+          <article class="card how-card"><span class="num">٠٣</span><h3>البلاغات قديمة بسرعة</h3><p>المطر بيكفّ والشوارع بتنشف. الفلاتر (٣/٦/١٢/٢٤ ساعة) بتساعدك تشوف الصورة الصح.</p></article>
+        </div>
+      </section>
+
+      <section id="about" class="section">
+        <div class="card about-card">
+          <div>
+            <span class="kicker">الخصوصية</span>
+            <h2>بلاغ عن الشارع… مش عنك.</h2>
+            <p>بنخزّن إحداثيات نقطة الشارع + الحالة + الوقت + ملاحظة اختيارية. مش بنخزّن IP، ولا User-Agent، ولا حساب، ولا صور، ولا مسار GPS مستمر.</p>
+            <p>لو اخترت «بلّغ عن موقعي»، المتصفح يبعت موقعك الحالي مرة واحدة عشان يفتح البلاغ — مش بيتتبّع في الخلفية.</p>
+            <div class="about-links">
+              <a href="https://github.com/usefmahmud/gharqana/blob/main/docs/methodology.md" target="_blank" rel="noopener">المنهجية ↗</a>
+              <a href="https://github.com/usefmahmud/gharqana/blob/main/docs/privacy.md" target="_blank" rel="noopener">الخصوصية ↗</a>
+            </div>
+          </div>
+          <div class="about-badge" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M42 58c3-5 9-7 18-7s15 2 18 7M38 70c5-4 12-6 22-6s17 2 22 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="48" cy="42" r="3" fill="currentColor"/><circle cx="65" cy="34" r="2.5" fill="currentColor"/></svg>
+            <span>إحداثيات + حالة + وقت</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <span>غرقانة — مشروع مفتوح المصدر · <span id="year"></span></span>
+      <span>بلاغات الناس تقديرية · متخاطرش لو مش واثق</span>
+    </div>
+  </footer>
+
+  <!-- report modal -->
+  <div class="modal" id="reportModal" hidden>
+    <div class="modal-backdrop" data-close-report></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <button class="modal-close" type="button" aria-label="إغلاق" data-close-report>×</button>
+      <span class="kicker">بلاغ الشارع</span>
+      <h2 id="reportTitle">الشارع عامل إيه دلوقتي؟</h2>
+      <p class="modal-lede">اختار الحالة اللي شايفها قدامك. البلاغ هيظهر على الخريطة فورًا.</p>
+      <form id="reportForm" class="report-form">
+        <div class="field">
+          <label>المكان</label>
+          <div class="coord-box" id="reportCoord">—</div>
+        </div>
+        <div class="field">
+          <label>حالة الشارع</label>
+          <div class="status-options" role="radiogroup" aria-label="حالة الشارع">
+            <label class="stopt flooded"><input type="radio" name="status" value="flooded"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2.2-1.8 4.4-1.8 6.6 0s4.4 1.8 6.6 0 4.4-1.8 6.6 0M3 19c2.2-1.8 4.4-1.8 6.6 0s4.4 1.8 6.6 0 4.4-1.8 6.6 0"/><path d="M7 11l1-4M12 10l1-5M17 11l1-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><b>غرقان</b><small>مياه كتير / صعب تعدّي</small></span></label>
+            <label class="stopt water"><input type="radio" name="status" value="water" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c2.8 3.7 4.6 6 4.6 8.7a4.6 4.6 0 0 1-9.2 0C7.4 10 9.2 7.7 12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>مياه متجمعة</b><small>في مية بس تعدّي بحذر</small></span></label>
+            <label class="stopt clear"><input type="radio" name="status" value="clear"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>سالك</b><small>الشارع ناشف وتمام</small></span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="reportNote">ملاحظة (اختياري)</label>
+          <input id="reportNote" type="text" maxlength="200" placeholder="مثال: تحت الكوبري، عربيات واقفة">
+        </div>
+        <button class="btn primary wide" type="submit" id="reportSubmit">احفظ البلاغ</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
